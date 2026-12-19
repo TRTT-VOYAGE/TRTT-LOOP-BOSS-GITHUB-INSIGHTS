@@ -1,0 +1,36 @@
+name: GitHub Evidence Snapshot Contract
+
+on:
+  pull_request:
+    paths:
+      - "evidence/**"
+      - "schemas/github-evidence-snapshot.schema.json"
+      - "tests/**"
+      - "docs/GITHUB-EVIDENCE-SNAPSHOT-CONTRACT.md"
+      - ".github/workflows/evidence-contract.yml"
+      - "README.md"
+  push:
+    branches: ["main"]
+    paths:
+      - "evidence/**"
+      - "schemas/github-evidence-snapshot.schema.json"
+      - "tests/**"
+      - "docs/GITHUB-EVIDENCE-SNAPSHOT-CONTRACT.md"
+      - ".github/workflows/evidence-contract.yml"
+      - "README.md"
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4
+      - name: Validate Python source and tests
+        run: |
+          python3 -m compileall -q evidence tests
+          python3 -m unittest discover -s tests -v
+      - name: Validate JSON Schema syntax
+        run: python3 -m json.tool schemas/github-evidence-snapshot.schema.json

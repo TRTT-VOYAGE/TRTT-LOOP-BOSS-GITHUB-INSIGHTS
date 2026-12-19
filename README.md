@@ -57,3 +57,21 @@ This repository is listed in the [TRTT Voyage public Spider Web directory](https
 - **Canonical public registry:** [public-spider-web-graph.json](https://github.com/TRTT-VOYAGE/TheRules/blob/main/registry/public-spider-web-graph.json).
 
 This directory link does not assert a runtime, API, package, shared-data, deployment, or automated workflow integration. Implementation, external validation, production readiness, indexing, and search ranking are not established by this listing. This repository retains its own source history, purpose, licence, and technical boundaries.
+
+
+---
+
+## GitHub Evidence Analyst — Public Snapshot Contract
+
+**Hub role:** GitHub Evidence Analyst (GUP-02)  
+**Contract version:** 1.0.0  
+**Mode:** Local, deterministic validation of caller-supplied public repository metadata.
+
+This implementation defines a closed evidence envelope for a public GitHub repository snapshot. It validates field shape, repository identity format, observation timestamp, canonical API URL and caller-supplied SHA-256 syntax. It does not fetch GitHub, independently verify the snapshot, maintain a repository allowlist or claim that a source fact is true.
+
+- Contract: [GitHub Evidence Snapshot Contract](docs/GITHUB-EVIDENCE-SNAPSHOT-CONTRACT.md)
+- Validator: [evidence/snapshot_contract.py](evidence/snapshot_contract.py)
+- JSON Schema: [github-evidence-snapshot.schema.json](schemas/github-evidence-snapshot.schema.json)
+- Tests: [test_snapshot_contract.py](tests/test_snapshot_contract.py)
+
+**Evidence boundary:** PASS means only that the supplied envelope conforms to this local structure. It is not proof of freshness, provenance, repository existence, public visibility, allowlist membership, authorization or live integration. The validator performs no network access, credential reads, filesystem writes or GitHub mutations.
