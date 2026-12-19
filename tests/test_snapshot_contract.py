@@ -1,4 +1,5 @@
 import unittest
+from pathlib import Path
 
 from evidence.snapshot_contract import CONTRACT_VERSION, validate_snapshot
 
