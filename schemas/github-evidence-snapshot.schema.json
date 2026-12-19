@@ -4,24 +4,70 @@
   "title": "TRTT Spider GitHub Insights — Public Evidence Snapshot",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schema_version", "evidence_id", "repository", "observed_at", "source_url", "snapshot_sha256"],
+  "required": [
+    "schema_version",
+    "evidence_id",
+    "repository",
+    "observed_at",
+    "source_url",
+    "snapshot_sha256"
+  ],
   "properties": {
-    "schema_version": {"type": "string", "const": "1.0.0"},
-    "evidence_id": {"type": "string", "pattern": "^[A-Z0-9][A-Z0-9._:-]{0,63}$"},
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "evidence_id": {
+      "type": "string",
+      "pattern": "^[A-Z0-9][A-Z0-9._:-]{0,63}$"
+    },
     "repository": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["full_name", "repository_id", "visibility", "default_branch", "archived"],
+      "required": [
+        "full_name",
+        "repository_id",
+        "visibility",
+        "default_branch",
+        "archived"
+      ],
       "properties": {
-        "full_name": {"type": "string", "pattern": "^TRTT-VOYAGE/[A-Za-z0-9_.-]+$"},
-        "repository_id": {"type": "integer", "minimum": 1},
-        "visibility": {"type": "string", "const": "public"},
-        "default_branch": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[A-Za-z0-9][A-Za-z0-9._/-]*$"},
-        "archived": {"type": "boolean"}
+        "full_name": {
+          "type": "string",
+          "pattern": "^TRTT-VOYAGE/[A-Za-z0-9_.-]+$"
+        },
+        "repository_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "visibility": {
+          "type": "string",
+          "const": "public"
+        },
+        "default_branch": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^(?!.*(?:^|/)\\\\.\\\\.?(/|$))[A-Za-z0-9][A-Za-z0-9._/-]*$"
+        },
+        "archived": {
+          "type": "boolean"
+        }
       }
     },
-    "observed_at": {"type": "string", "format": "date-time", "pattern": "Z$"},
-    "source_url": {"type": "string", "format": "uri", "pattern": "^https://api\\.github\\.com/repos/TRTT-VOYAGE/[A-Za-z0-9_.-]+$"},
-    "snapshot_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+    "observed_at": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$"
+    },
+    "source_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://api\\.github\\.com/repos/TRTT-VOYAGE/[A-Za-z0-9_.-]+$"
+    },
+    "snapshot_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    }
   }
-}
+}\n

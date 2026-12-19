@@ -24,6 +24,13 @@ def valid_snapshot():
 
 
 class SnapshotContractTests(unittest.TestCase):
+    def test_schema_is_closed_and_defines_snapshot_fields(self):
+        schema_path = Path(__file__).resolve().parents[1] / "schemas" / "github-evidence-snapshot.schema.json"
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        self.assertFalse(schema["additionalProperties"])
+        self.assertFalse(schema["properties"]["repository"]["additionalProperties"])
+        self.assertIn("default_branch", schema["properties"]["repository"]["properties"])
+
     def test_valid_public_snapshot_passes(self):
         result = validate_snapshot(valid_snapshot())
         self.assertEqual(result["decision"], "PASS")
