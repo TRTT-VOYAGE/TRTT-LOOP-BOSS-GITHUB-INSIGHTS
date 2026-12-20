@@ -1,4 +1,5 @@
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -32,6 +33,21 @@ class SnapshotContractTests(unittest.TestCase):
         self.assertFalse(schema["additionalProperties"])
         self.assertFalse(schema["properties"]["repository"]["additionalProperties"])
         self.assertIn("default_branch", schema["properties"]["repository"]["properties"])
+
+    def test_schema_and_validator_agree_on_branch_path_segments(self):
+        schema_path = Path(__file__).resolve().parents[1] / "schemas" / "github-evidence-snapshot.schema.json"
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        branch_pattern = re.compile(schema["properties"]["repository"]["properties"]["default_branch"]["pattern"])
+        for branch in ("main", "feature/my-branch", "release/2026.12"):
+            self.assertIsNotNone(branch_pattern.fullmatch(branch))
+            payload = valid_snapshot()
+            payload["repository"]["default_branch"] = branch
+            self.assertEqual(validate_snapshot(payload)["decision"], "PASS")
+        for branch in ("../main", "refs/../main", "refs/./main", "main/.."):
+            self.assertIsNone(branch_pattern.fullmatch(branch))
+            payload = valid_snapshot()
+            payload["repository"]["default_branch"] = branch
+            self.assertIn("DEFAULT_BRANCH_INVALID", validate_snapshot(payload)["reasons"])
 
     def test_valid_public_snapshot_passes(self):
         result = validate_snapshot(valid_snapshot())
@@ -79,11 +95,6 @@ class SnapshotContractTests(unittest.TestCase):
         payload = valid_snapshot()
         payload["repository"]["archived"] = "false"
         self.assertIn("ARCHIVED_FLAG_INVALID", validate_snapshot(payload)["reasons"])
-
-    def test_branch_path_traversal_is_rejected(self):
-        payload = valid_snapshot()
-        payload["repository"]["default_branch"] = "refs/../main"
-        self.assertIn("DEFAULT_BRANCH_INVALID", validate_snapshot(payload)["reasons"])
 
     def test_timestamp_must_be_utc_z(self):
         for value in ("2026-12-19T10:00:00+01:00", "not-a-date", "2026-12-19"):
