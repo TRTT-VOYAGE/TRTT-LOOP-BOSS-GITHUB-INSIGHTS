@@ -49,6 +49,31 @@ class SnapshotContractTests(unittest.TestCase):
             payload["repository"]["default_branch"] = branch
             self.assertIn("DEFAULT_BRANCH_INVALID", validate_snapshot(payload)["reasons"])
 
+    def test_schema_and_validator_agree_on_strict_rfc3339_utc_timestamps(self):
+        schema_path = Path(__file__).resolve().parents[1] / "schemas" / "github-evidence-snapshot.schema.json"
+        schema = json.loads(schema_path.read_text(encoding="utf-8"))
+        timestamp_pattern = re.compile(schema["properties"]["observed_at"]["pattern"])
+        for timestamp in ("2026-12-19T10:00:00Z", "2026-12-19T10:00:00.123456Z"):
+            self.assertIsNotNone(timestamp_pattern.fullmatch(timestamp))
+            payload = valid_snapshot()
+            payload["observed_at"] = timestamp
+            self.assertEqual(validate_snapshot(payload)["decision"], "PASS")
+        for timestamp in (
+            "2026-12-19 10:00:00Z",
+            "2026-12-19T10:00Z",
+            "2026-12-19t10:00:00Z",
+            "2026-12-19T10:00:00,1Z",
+            "2026-13-19T10:00:00Z",
+            "2026-12-19T24:00:00Z",
+        ):
+            self.assertIsNone(timestamp_pattern.fullmatch(timestamp))
+            payload = valid_snapshot()
+            payload["observed_at"] = timestamp
+            self.assertIn(
+                "OBSERVED_AT_MUST_BE_RFC3339_UTC_Z",
+                validate_snapshot(payload)["reasons"],
+            )
+
     def test_valid_public_snapshot_passes(self):
         result = validate_snapshot(valid_snapshot())
         self.assertEqual(result["decision"], "PASS")
@@ -100,7 +125,7 @@ class SnapshotContractTests(unittest.TestCase):
         for value in ("2026-12-19T10:00:00+01:00", "not-a-date", "2026-12-19"):
             payload = valid_snapshot()
             payload["observed_at"] = value
-            self.assertIn("OBSERVED_AT_MUST_BE_UTC_Z", validate_snapshot(payload)["reasons"])
+            self.assertIn("OBSERVED_AT_MUST_BE_RFC3339_UTC_Z", validate_snapshot(payload)["reasons"])
 
     def test_source_url_must_match_repository(self):
         payload = valid_snapshot()

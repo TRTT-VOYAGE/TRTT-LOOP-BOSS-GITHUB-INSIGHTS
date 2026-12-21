@@ -9,6 +9,10 @@ from typing import Any
 CONTRACT_VERSION = "1.0.0"
 _REPOSITORY_RE = re.compile(r"^TRTT-VOYAGE/[A-Za-z0-9_.-]+$")
 _BRANCH_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$")
+_UTC_TIMESTAMP_RE = re.compile(
+    r"^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])"
+    r"T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](?:\.[0-9]+)?Z$"
+)
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 _ID_RE = re.compile(r"^[A-Z0-9][A-Z0-9._:-]{0,63}$")
 _TOP_LEVEL_KEYS = {
@@ -21,7 +25,7 @@ _REPOSITORY_KEYS = {
 
 
 def _is_utc_timestamp(value: Any) -> bool:
-    if not isinstance(value, str) or not value.endswith("Z"):
+    if not isinstance(value, str) or not _UTC_TIMESTAMP_RE.fullmatch(value):
         return False
     try:
         parsed = datetime.fromisoformat(value[:-1] + "+00:00")
@@ -74,7 +78,7 @@ def validate_snapshot(payload: Any) -> dict[str, Any]:
         reasons.append("ARCHIVED_FLAG_INVALID")
 
     if not _is_utc_timestamp(payload.get("observed_at")):
-        reasons.append("OBSERVED_AT_MUST_BE_UTC_Z")
+        reasons.append("OBSERVED_AT_MUST_BE_RFC3339_UTC_Z")
     expected_url = f"https://api.github.com/repos/{full_name}" if isinstance(full_name, str) else None
     if not isinstance(payload.get("source_url"), str) or payload.get("source_url") != expected_url:
         reasons.append("SOURCE_URL_NOT_CANONICAL")
