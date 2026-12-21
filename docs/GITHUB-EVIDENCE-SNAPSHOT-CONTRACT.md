@@ -11,7 +11,9 @@ Define a closed envelope for recording an observation of public GitHub repositor
 
 ## Input
 
-The envelope contains a stable evidence ID and schema version; repository full name, numeric GitHub repository ID, public visibility, default branch and archived flag; a UTC observation timestamp ending in Z; the canonical GitHub REST repository URL; and a caller-supplied lowercase SHA-256 digest for the snapshot bytes.
+The envelope contains a stable evidence ID and schema version; repository full name, numeric GitHub repository ID, public visibility, default branch and archived flag; an RFC 3339 observation timestamp in UTC ending in Z; the canonical GitHub REST repository URL; and a caller-supplied lowercase SHA-256 digest for the snapshot bytes.
+
+The timestamp requires the full date-time form with seconds (YYYY-MM-DDTHH:MM:SSZ), optionally followed by fractional seconds. The schema pattern and Python validator enforce the same UTC-only shape; offsets, lowercase separators, a space in place of T, and omitted seconds are rejected.
 
 Unknown and missing fields are rejected. Private visibility, malformed repository identity, invalid timestamps, noncanonical source URLs and malformed digests are rejected.
 
@@ -40,4 +42,4 @@ From the repository root, run:
     python -m unittest discover -s tests -v
     python -m json.tool schemas/github-evidence-snapshot.schema.json
 
-The test suite covers valid input, determinism, unknown/missing fields, non-object input, private visibility, namespace validation, repository ID typing, archived flag typing, branch traversal, UTC timestamp requirements, canonical URL matching, digest syntax and failure-output redaction.
+The test suite covers valid input, determinism, unknown/missing fields, non-object input, private visibility, namespace validation, repository ID typing, archived flag typing, branch traversal, strict RFC 3339 UTC timestamp requirements, canonical URL matching, digest syntax and failure-output redaction.
