@@ -64,7 +64,11 @@ def validate_snapshot(payload: Any) -> dict[str, Any]:
     if repository.get("visibility") != "public":
         reasons.append("REPOSITORY_NOT_PUBLIC")
     branch = repository.get("default_branch")
-    if not isinstance(branch, str) or not _BRANCH_RE.fullmatch(branch) or ".." in branch.split("/"):
+    if (
+        not isinstance(branch, str)
+        or not _BRANCH_RE.fullmatch(branch)
+        or any(part in {".", ".."} for part in branch.split("/"))
+    ):
         reasons.append("DEFAULT_BRANCH_INVALID")
     if not isinstance(repository.get("archived"), bool):
         reasons.append("ARCHIVED_FLAG_INVALID")
